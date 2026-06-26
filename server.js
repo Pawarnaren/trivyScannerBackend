@@ -1,6 +1,7 @@
 const express = require("express");
-const cors = require("cors");
 const { execFile } = require("child_process");
+const { corsMiddleware } = require("./cors");
+const { startKeepAlive } = require("./keepAlive");
 const { promisify } = require("util");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -105,7 +106,7 @@ function runCommand(command, args, options = {}) {
 }
 
 const app = express();
-app.use(cors());
+app.use(corsMiddleware);
 app.use(express.json());
 
 app.use((req, res, next) => {
@@ -773,6 +774,10 @@ function handleTrivyScanError(error, req, res, targetImage) {
   });
 }
 
+app.get("/api/health", (req, res) => {
+  res.json({ ok: true, timestamp: new Date().toISOString() });
+});
+
 // 1. Get a list of local Docker images (newest first)
 app.get("/api/images", async (req, res) => {
   try {
@@ -1154,4 +1159,6 @@ app.listen(PORT, () => {
     scanHistoryFile: SCAN_HISTORY_FILE,
     scanHistoryCount: historyCount,
   });
+
+  startKeepAlive({ port: PORT, log });
 });
