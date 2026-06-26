@@ -1,0 +1,4 @@
+node_modules/
+data/scan-history.json
+scan-history.json
+*.tmp
